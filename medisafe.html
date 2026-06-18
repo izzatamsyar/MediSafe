@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediSafe — Your First Step Before Online Family Mediation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF6EF;
+    --bg-card:#FFFFFF;
+    --bg-warm:#F1EAD9;
+    --ink:#21302C;
+    --ink-soft:#5B6863;
+    --line:#E2D9C5;
+    --teal:#1F4B43;
+    --teal-light:#3C6F63;
+    --teal-wash:#E8EFEC;
+    --gold:#B98A3D;
+    --gold-wash:#F7EEDD;
+    --risk-low:#4F7A5C;
+    --risk-low-wash:#EAF1EC;
+    --risk-med:#B98A3D;
+    --risk-med-wash:#F7EEDD;
+    --risk-high:#8B3A3A;
+    --risk-high-wash:#F5E8E6;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(33,48,44,.06), 0 8px 24px -12px rgba(33,48,44,.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  p{margin:0;line-height:1.55;}
+  button{font-family:inherit;cursor:pointer;}
+  a{color:inherit;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- shell ---------- */
+  .shell{max-width:980px;margin:0 auto;padding:0 20px;}
+  .view{display:none;animation:fade .35s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- nav ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,246,239,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:980px;margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .wordmark{display:flex;align-items:center;gap:9px;cursor:pointer;}
+  .wordmark .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);}
+  .wordmark span{font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;letter-spacing:.01em;}
+  nav.tabs{display:flex;gap:4px;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;}
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    border:none;background:transparent;color:var(--ink-soft);
+    font-size:.86rem;font-weight:500;padding:8px 12px;border-radius:9px;
+    white-space:nowrap;transition:.15s;
+  }
+  nav.tabs button:hover{background:var(--teal-wash);color:var(--teal);}
+  nav.tabs button.active{background:var(--teal);color:#fff;}
+  .safety-pill{
+    border:1px solid var(--risk-high);color:var(--risk-high);background:#fff;
+    font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:20px;
+    white-space:nowrap;flex-shrink:0;
+  }
+  .safety-pill:hover{background:var(--risk-high-wash);}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    border-radius:10px;padding:12px 20px;font-weight:600;font-size:.93rem;
+    border:1px solid transparent;transition:.15s;
+  }
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:#163A33;}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal);}
+  .btn-gold{background:var(--gold);color:#fff;}
+  .btn-gold:hover{background:#a07733;}
+  .btn[disabled]{opacity:.4;pointer-events:none;}
+  .btn-block{width:100%;justify-content:center;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;}
+  .eyebrow{
+    font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:14px;
+  }
+  .hero h1{font-size:2.5rem;line-height:1.08;margin-bottom:16px;}
+  .hero h1 em{font-style:italic;color:var(--teal);}
+  .hero p.lead{font-size:1.05rem;color:var(--ink-soft);margin-bottom:26px;max-width:46ch;}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+
+  /* compass */
+  .compass-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .compass-labels{display:flex;justify-content:space-between;width:240px;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);}
+  .compass-caption{font-size:.78rem;color:var(--ink-soft);text-align:center;max-width:240px;}
+  .score-readout{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2rem;text-align:center;}
+  .score-band-label{font-size:.85rem;font-weight:600;text-align:center;}
+
+  /* ---------- generic cards / sections ---------- */
+  .section{padding:36px 0;}
+  .section-head{margin-bottom:22px;max-width:60ch;}
+  .section-head h2{font-size:1.55rem;margin-bottom:8px;}
+  .section-head p{color:var(--ink-soft);}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .card{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .icon-badge{
+    width:38px;height:38px;border-radius:10px;background:var(--teal-wash);
+    display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;
+  }
+  .icon-badge svg{width:19px;height:19px;stroke:var(--teal);}
+  .card h3{font-size:1.05rem;margin-bottom:6px;}
+  .card p{color:var(--ink-soft);font-size:.92rem;}
+  .card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .tag{font-size:.74rem;background:var(--bg-warm);color:var(--ink-soft);padding:3px 9px;border-radius:20px;}
+  .card-cta{margin-top:16px;}
+
+  .concern-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .concern-list li{
+    display:flex;align-items:center;gap:10px;background:var(--bg-card);
+    border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.9rem;
+  }
+  .concern-list li .check{color:var(--teal);font-weight:700;}
+
+  /* steps */
+  .steps{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:18px;}
+  .step{position:relative;padding:0 0 28px 28px;}
+  .step:last-child{padding-bottom:0;}
+  .step .num{
+    position:absolute;left:-31px;top:-2px;width:30px;height:30px;border-radius:50%;
+    background:var(--teal);color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.78rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step h4{font-size:1rem;margin-bottom:4px;}
+  .step p{color:var(--ink-soft);font-size:.88rem;}
+
+  .stat-card{text-align:left;}
+  .stat-card .big{font-family:'Fraunces',serif;font-weight:600;font-size:1.3rem;color:var(--teal);margin-bottom:4px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:var(--bg-warm);border-radius:20px;padding:8px 14px;font-size:.86rem;font-weight:500;}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--ink-soft);font-size:.85rem;}
+  footer .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+
+  /* ---------- assessment shells ---------- */
+  .quiz-shell{max-width:640px;margin:0 auto;padding:40px 0 60px;}
+  .progress-track{height:6px;background:var(--bg-warm);border-radius:6px;overflow:hidden;margin-bottom:26px;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:6px;transition:width .3s ease;}
+  .progress-label{font-size:.78rem;color:var(--ink-soft);margin-bottom:8px;font-family:'JetBrains Mono',monospace;}
+  .q-card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);}
+  .q-card .q-kicker{font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .q-card h3{font-size:1.2rem;margin-bottom:18px;line-height:1.35;}
+  .opt{
+    display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:13px 16px;margin-bottom:10px;font-size:.92rem;font-weight:500;
+    transition:.12s;
+  }
+  .opt:hover{border-color:var(--teal);background:var(--teal-wash);}
+  .opt.selected{border-color:var(--teal);background:var(--teal);color:#fff;}
+  .quiz-nav{display:flex;justify-content:space-between;margin-top:20px;}
+
+  .intro-card{text-align:center;padding:48px 30px;}
+  .intro-card .icon-badge{margin:0 auto 18px;width:54px;height:54px;border-radius:14px;}
+  .intro-card .icon-badge svg{width:26px;height:26px;}
+  .intro-card h2{font-size:1.5rem;margin-bottom:10px;}
+  .intro-card p{color:var(--ink-soft);max-width:46ch;margin:0 auto 22px;}
+
+  /* results */
+  .result-hero{text-align:center;padding:34px 26px;border-radius:var(--radius);margin-bottom:24px;}
+  .band-ready{background:var(--risk-low-wash);}
+  .band-prep{background:var(--risk-med-wash);}
+  .band-notready{background:var(--risk-high-wash);}
+  .result-hero h2{font-size:1.4rem;margin:14px 0 8px;}
+  .result-hero p{color:var(--ink-soft);max-width:44ch;margin:0 auto;}
+
+  .breakdown{display:flex;flex-direction:column;gap:14px;margin:24px 0;}
+  .bd-row{display:flex;align-items:center;gap:12px;}
+  .bd-label{flex:0 0 170px;font-size:.86rem;font-weight:500;}
+  .bd-bar{flex:1;height:9px;background:var(--bg-warm);border-radius:6px;overflow:hidden;}
+  .bd-fill{height:100%;border-radius:6px;}
+  .bd-badge{flex:0 0 70px;text-align:right;font-size:.78rem;font-weight:700;}
+
+  .safety-banner{
+    background:var(--risk-high-wash);border:1px solid var(--risk-high);border-radius:var(--radius);
+    padding:20px 22px;margin:22px 0;display:flex;gap:14px;align-items:flex-start;
+  }
+  .safety-banner svg{flex-shrink:0;stroke:var(--risk-high);width:22px;height:22px;margin-top:2px;}
+  .safety-banner h4{color:var(--risk-high);font-size:1rem;margin-bottom:6px;}
+  .safety-banner p{font-size:.88rem;color:#5a3433;}
+  .resource-list{list-style:none;margin:12px 0 0;padding:0;}
+  .resource-list li{font-size:.86rem;padding:6px 0;border-top:1px dashed rgba(139,58,58,.25);}
+  .resource-list li:first-child{border-top:none;}
+  .resource-list b{font-family:'JetBrains Mono',monospace;}
+
+  /* checklist */
+  .checklist-group{margin-bottom:22px;}
+  .checklist-group h4{font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .cl-item{
+    display:flex;align-items:flex-start;gap:10px;background:var(--bg-card);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:.89rem;
+  }
+  .cl-item input{margin-top:3px;accent-color:var(--teal);width:16px;height:16px;flex-shrink:0;}
+  .cl-item.done{background:var(--teal-wash);border-color:var(--teal-light);}
+  .cl-item.done span{text-decoration:line-through;color:var(--ink-soft);}
+
+  /* accordion */
+  .acc-item{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg-card);overflow:hidden;}
+  .acc-head{
+    display:flex;justify-content:space-between;align-items:center;padding:16px 18px;
+    cursor:pointer;font-weight:600;font-size:.97rem;
+  }
+  .acc-head .chev{transition:.2s;color:var(--ink-soft);}
+  .acc-item.open .acc-head .chev{transform:rotate(180deg);}
+  .acc-body{display:none;padding:0 18px 18px;color:var(--ink-soft);font-size:.9rem;}
+  .acc-item.open .acc-body{display:block;}
+  .acc-body ul{margin:8px 0 0;padding-left:18px;}
+  .acc-body li{margin-bottom:4px;}
+
+  .disclaimer{font-size:.78rem;color:var(--ink-soft);background:var(--bg-warm);border-radius:10px;padding:12px 14px;margin-top:18px;}
+
+  /* responsive */
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;padding-top:34px;}
+    .hero h1{font-size:2rem;}
+    .compass-wrap{order:-1;}
+    .grid-2,.grid-4{grid-template-columns:1fr 1fr;}
+    .concern-list{grid-template-columns:1fr;}
+    .bd-label{flex:0 0 120px;font-size:.8rem;}
+  }
+  @media (max-width:520px){
+    .grid-4{grid-template-columns:1fr 1fr;}
+    .topbar-inner{flex-wrap:wrap;gap:8px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="wordmark" onclick="showView('home')"><span class="dot"></span><span>MEDISAFE</span></div>
+    <nav class="tabs" id="mainNav">
+      <button data-view="home" class="active">Home</button>
+      <button data-view="readiness-intro">Readiness Check</button>
+      <button data-view="risk-intro">Risk Assessment</button>
+      <button data-view="safety-check">Safety Check</button>
+      <button data-view="info-centre">Info Centre</button>
+    </nav>
+    <button class="safety-pill" onclick="showView('emergency')">I'm not safe</button>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Before online family mediation</div>
+        <h1>Find out if mediation is <em>right</em> for your situation</h1>
+        <p class="lead">Marital conflict, custody, maintenance or separation — answer a few honest questions and get a clear, private picture of your readiness and legal risk before you take the next step.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="showView('readiness-intro')">Start Readiness Check</button>
+          <button class="btn btn-ghost" onclick="showView('risk-intro')">Explore Risk Assessment</button>
+        </div>
+      </div>
+      <div class="compass-wrap">
+        <svg id="heroCompass" viewBox="0 0 200 110" width="240" height="132">
+          <path d="M 20 100 A 80 80 0 0 1 80.7 21.4" fill="none" stroke="#8B3A3A" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+          <path d="M 80.7 21.4 A 80 80 0 0 1 119.3 21.4" fill="none" stroke="#B98A3D" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+          <path d="M 119.3 21.4 A 80 80 0 0 1 180 100" fill="none" stroke="#4F7A5C" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="100" cy="100" r="5" fill="#21302C"/>
+          <g id="heroNeedleGroup" style="transform-origin:100px 100px; transform:rotate(0deg); transition: transform 1s cubic-bezier(.34,1.56,.64,1);">
+            <line id="heroNeedle" x1="100" y1="100" x2="100" y2="26" stroke="#21302C" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="compass-labels"><span>Court route</span><span>Mediation ready</span></div>
+        <div class="compass-caption">A quick preview — your real bearing appears after the Readiness Check.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Are you facing a family dispute?</h2>
+        <p>If any of these sound familiar, it's worth pausing before you decide your next step.</p>
+      </div>
+      <ul class="concern-list">
+        <li><span class="check">✓</span> Marital conflict</li>
+        <li><span class="check">✓</span> Child custody issues</li>
+        <li><span class="check">✓</span> Maintenance disputes</li>
+        <li><span class="check">✓</span> Communication breakdown</li>
+        <li><span class="check">✓</span> Separation concerns</li>
+        <li><span class="check">✓</span> Unsure where to start</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>What MediSafe does for you</h2>
+        <p>Four short tools, no legal jargon, no commitment.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="icon-badge">{ICON_COMPASS}</div>
+          <h3>Mediation Readiness Check</h3>
+          <p>Answer a few honest questions and get an instant readiness score with a personalised recommendation.</p>
+          <div class="tags"><span class="tag">Score</span><span class="tag">Recommendation</span></div>
+          <div class="card-cta"><button class="btn btn-ghost" onclick="showView('readiness-intro')">Start check →</button></div>
+        </div>
+        <div class="card">
+          <div class="icon-badge">{ICON_SCALE}</div>
+          <h3>Legal Risk Assessment</h3>
+          <p>See where risk sits across custody, maintenance, property, safety and family rights — before you negotiate.</p>
+          <div class="tags"><span class="tag">5 categories</span><span class="tag">Risk report</span></div>
+          <div class="card-cta"><button class="btn btn-ghost" onclick="showView('risk-intro')">Start assessment →</button></div>
+        </div>
+        <div class="card">
+          <div class="icon-badge">{ICON_SHIELD}</div>
+          <h3>Online Mediation Safety Check</h3>
+          <p>A practical checklist so your session stays private, secure and fair from start to finish.</p>
+          <div class="tags"><span class="tag">Checklist</span><span class="tag">5 areas</span></div>
+          <div class="card-cta"><button class="btn btn-ghost" onclick="showView('safety-check')">Open checklist →</button></div>
+        </div>
+        <div class="card">
+          <div class="icon-badge">{ICON_BOOK}</div>
+          <h3>Family Law Information Centre</h3>
+          <p>Plain-language guidance on your rights, Syariah procedures, mediation, and where to get help.</p>
+          <div class="tags"><span class="tag">No jargon</span><span class="tag">Support directory</span></div>
+          <div class="card-cta"><button class="btn btn-ghost" onclick="showView('info-centre')">Browse centre →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>How it works</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>Complete a self-assessment</h4><p>Answer simple, private questions about your situation — takes a few minutes.</p></div>
+        <div class="step"><div class="num">2</div><h4>Receive your readiness & risk report</h4><p>See an instant score, a category-by-category risk breakdown, and what it means.</p></div>
+        <div class="step"><div class="num">3</div><h4>Get recommended next steps</h4><p>Personalised guidance — proceed to mediation, prepare further, or seek other support first.</p></div>
+        <div class="step"><div class="num">4</div><h4>Check your mediation is safe</h4><p>Run through the online safety checklist before any session.</p></div>
+        <div class="step"><div class="num">5</div><h4>Proceed with confidence</h4><p>Move forward knowing where you stand, legally and emotionally.</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Why MediSafe</h2></div>
+      <div class="grid-4">
+        <div class="card stat-card"><div class="big">Fast</div><p>Your assessment and report are ready within minutes.</p></div>
+        <div class="card stat-card"><div class="big">Private</div><p>Your answers stay confidential — nothing is shared with the other party.</p></div>
+        <div class="card stat-card"><div class="big">Grounded</div><p>Built around recognised legal and mediation principles.</p></div>
+        <div class="card stat-card"><div class="big">Accessible</div><p>Use it anytime, on mobile or web, at your own pace.</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Designed for</h2></div>
+      <div class="chips">
+        <span class="chip">Young couples</span>
+        <span class="chip">Newly married couples</span>
+        <span class="chip">Families experiencing conflict</span>
+        <span class="chip">Individuals considering mediation</span>
+        <span class="chip">Family counsellors & mediators</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READINESS: INTRO ============ -->
+  <section class="view" id="view-readiness-intro">
+    <div class="quiz-shell">
+      <div class="card intro-card">
+        <div class="icon-badge">{ICON_COMPASS}</div>
+        <h2>Mediation Readiness Check</h2>
+        <p>9 short questions about communication, the issues involved, and how you're both coping. Your answers are never shared — this stays between you and this device.</p>
+        <button class="btn btn-primary" onclick="startQuiz('readiness')">Begin check</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RISK: INTRO ============ -->
+  <section class="view" id="view-risk-intro">
+    <div class="quiz-shell">
+      <div class="card intro-card">
+        <div class="icon-badge">{ICON_SCALE}</div>
+        <h2>Legal Risk Assessment</h2>
+        <p>10 questions across five areas — child custody, maintenance, matrimonial property, domestic violence, and family rights. You'll get a risk level for each.</p>
+        <button class="btn btn-primary" onclick="startQuiz('risk')">Begin assessment</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHARED QUIZ RUNNER ============ -->
+  <section class="view" id="view-quiz">
+    <div class="quiz-shell">
+      <div class="progress-label" id="progressLabel">Question 1 of 9</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="q-card">
+        <div class="q-kicker" id="qKicker">Communication</div>
+        <h3 id="qText">Question text</h3>
+        <div id="qOptions"></div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="backBtn" onclick="quizBack()">← Back</button>
+        <button class="btn btn-ghost" onclick="showView(currentQuiz==='readiness'?'readiness-intro':'risk-intro')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READINESS RESULTS ============ -->
+  <section class="view" id="view-readiness-results">
+    <div class="quiz-shell">
+      <div class="result-hero" id="readinessHeroBand">
+        <svg viewBox="0 0 200 110" width="180" height="100" style="margin:0 auto;display:block;">
+          <path d="M 20 100 A 80 80 0 0 1 80.7 21.4" fill="none" stroke="#8B3A3A" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 80.7 21.4 A 80 80 0 0 1 119.3 21.4" fill="none" stroke="#B98A3D" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 119.3 21.4 A 80 80 0 0 1 180 100" fill="none" stroke="#4F7A5C" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="5" fill="#21302C"/>
+          <g id="resultNeedleGroup" style="transform-origin:100px 100px; transform:rotate(-90deg); transition: transform 1.1s cubic-bezier(.34,1.56,.64,1);">
+            <line x1="100" y1="100" x2="100" y2="26" stroke="#21302C" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="score-readout mono" id="readinessScore">--</div>
+        <h2 id="readinessBandTitle">Your readiness</h2>
+        <p id="readinessBandText">Description</p>
+      </div>
+
+      <div id="readinessSafetyBanner"></div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;margin-bottom:14px;">What this suggests</h3>
+        <p id="readinessRecommendation" style="color:var(--ink-soft);font-size:.92rem;"></p>
+      </div>
+
+      <div class="disclaimer">This is a general self-assessment for guidance only — it does not replace advice from a lawyer, Syariah counsel, or accredited mediator.</div>
+
+      <div class="hero-ctas" style="margin-top:22px;">
+        <button class="btn btn-primary" onclick="showView('risk-intro')">Continue to Risk Assessment →</button>
+        <button class="btn btn-ghost" onclick="showView('info-centre')">Visit Info Centre</button>
+        <button class="btn btn-ghost" onclick="startQuiz('readiness')">Retake check</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RISK RESULTS ============ -->
+  <section class="view" id="view-risk-results">
+    <div class="quiz-shell">
+      <div class="card" style="text-align:center;padding:30px;">
+        <div class="icon-badge" style="margin:0 auto 14px;">{ICON_SCALE}</div>
+        <h2 style="font-size:1.3rem;margin-bottom:8px;">Your legal risk profile</h2>
+        <p style="color:var(--ink-soft);font-size:.9rem;">A higher bar means more risk to resolve carefully before — or during — mediation.</p>
+      </div>
+
+      <div id="riskSafetyBanner"></div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="breakdown" id="riskBreakdown"></div>
+      </div>
+
+      <div class="disclaimer">Risk levels are indicative only, based on your own answers. They are not a legal determination — please verify your position with a qualified lawyer or Syariah counsel.</div>
+
+      <div class="hero-ctas" style="margin-top:22px;">
+        <button class="btn btn-primary" onclick="showView('safety-check')">Continue to Safety Check →</button>
+        <button class="btn btn-ghost" onclick="showView('info-centre')">Visit Info Centre</button>
+        <button class="btn btn-ghost" onclick="startQuiz('risk')">Retake assessment</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SAFETY CHECK ============ -->
+  <section class="view" id="view-safety-check">
+    <div class="section" style="padding-top:34px;">
+      <div class="section-head">
+        <h2>Online Mediation Safety Check</h2>
+        <p>Work through this checklist before any online mediation session so it stays private, secure and fair.</p>
+      </div>
+      <div class="progress-label" id="safetyProgressLabel">0 of 15 complete</div>
+      <div class="progress-track" style="margin-bottom:24px;"><div class="progress-fill" id="safetyProgressFill" style="width:0%"></div></div>
+      <div id="safetyChecklist"></div>
+    </div>
+  </section>
+
+  <!-- ============ INFO CENTRE ============ -->
+  <section class="view" id="view-info-centre">
+    <div class="section" style="padding-top:34px;">
+      <div class="section-head">
+        <h2>Family Law Information Centre</h2>
+        <p>Plain-language guidance — no legal jargon. Tap a topic to expand it.</p>
+      </div>
+      <div id="accordion"></div>
+      <div class="disclaimer">General information only, for the Malaysian context. Procedures vary by state and by whether civil or Syariah law applies — always confirm specifics with a lawyer, Syariah counsel, or the relevant court registry.</div>
+    </div>
+  </section>
+
+  <!-- ============ EMERGENCY ============ -->
+  <section class="view" id="view-emergency">
+    <div class="quiz-shell">
+      <div class="safety-banner" style="margin-top:30px;">
+        {ICON_ALERT}
+        <div>
+          <h4>If you are in danger right now, mediation can wait — your safety can't.</h4>
+          <p>Mediation works best when both people can speak freely and without fear. If that's not your situation right now, please reach out to one of these services. They are confidential and free.</p>
+          <ul class="resource-list">
+            <li><b>999</b> — Police / medical emergency, available 24/7.</li>
+            <li><b>15999</b> — Talian Kasih, operated by the Social Welfare Department (JKM), 24/7. WhatsApp: <b>019-261 5999</b>.</li>
+            <li><b>03-3000 8858</b> — Women's Aid Organisation (WAO). WhatsApp (TINA): <b>018-988 8058</b>.</li>
+            <li><b>03-7956 2929</b> — Befrienders KL, for emotional support, 24/7.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem;margin-bottom:8px;">What happens if you call</h3>
+        <p style="color:var(--ink-soft);font-size:.9rem;">Talian Kasih can connect you to emergency protection, welfare officers, and — if needed — a police report or hospital support, including help applying for an Emergency or Interim Protection Order. You won't be pressured to proceed with anything you're not ready for.</p>
+      </div>
+      <div class="hero-ctas" style="margin-top:22px;">
+        <button class="btn btn-ghost" onclick="showView('home')">Back to home</button>
+        <button class="btn btn-ghost" onclick="showView('info-centre')">View support services</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="shell foot-row">
+    <div><strong style="font-family:'Fraunces',serif;">MEDISAFE</strong> — Assess · Protect · Resolve</div>
+    <div>Prototype build · not a substitute for legal advice</div>
+  </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------
+   ICONS (inline, replace placeholders)
+--------------------------------------------------------- */
+const ICONS = {
+  COMPASS: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5 L10.5 14.5 L9.5 14.5 L13.5 9.5 Z"/></svg>`,
+  SCALE: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0L5 7Z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7Z"/></svg>`,
+  SHIELD: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  BOOK: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v19H6.5A2.5 2.5 0 0 1 4 19V4.5Z"/></svg>`,
+  ALERT: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 16H3L12 3Z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>`
+};
+document.body.innerHTML = document.body.innerHTML
+  .replace(/{ICON_COMPASS}/g, ICONS.COMPASS)
+  .replace(/{ICON_SCALE}/g, ICONS.SCALE)
+  .replace(/{ICON_SHIELD}/g, ICONS.SHIELD)
+  .replace(/{ICON_BOOK}/g, ICONS.BOOK)
+  .replace(/{ICON_ALERT}/g, ICONS.ALERT);
+
+/* ---------------------------------------------------------
+   NAV / VIEW SWITCHING
+--------------------------------------------------------- */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = document.getElementById('view-'+name);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('#mainNav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view===name);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#mainNav button').forEach(b=>{
+  b.addEventListener('click', ()=>showView(b.dataset.view));
+});
+
+/* hero compass gentle idle sweep */
+let heroAngle = -20;
+setInterval(()=>{
+  heroAngle = heroAngle === -20 ? 20 : -20;
+  document.getElementById('heroNeedleGroup').style.transform = `rotate(${heroAngle}deg)`;
+}, 2600);
+
+/* ---------------------------------------------------------
+   QUESTION DATA
+--------------------------------------------------------- */
+const readinessQuestions = [
+  {kicker:'Safety first', text:"Right now, do you feel physically and emotionally safe with the other party?",
+   options:[
+     {label:"Yes, I feel safe", value:3, safetyFlag:false},
+     {label:"Mostly, with some tension", value:2, safetyFlag:false},
+     {label:"No, I don't feel safe", value:0, safetyFlag:true},
+     {label:"Prefer not to say", value:1, safetyFlag:false}
+   ]},
+  {kicker:'Communication', text:"How would you describe communication between you and the other party today?",
+   options:[
+     {label:"Calm and respectful", value:3},
+     {label:"Polite but distant", value:2},
+     {label:"Tense, frequent misunderstandings", value:1},
+     {label:"Almost no direct communication", value:0}
+   ]},
+  {kicker:'Willingness', text:"How open is each side to reaching a compromise?",
+   options:[
+     {label:"Both of us are open to it", value:3},
+     {label:"I am, but I'm not sure about them", value:2},
+     {label:"Neither side wants to budge much", value:1},
+     {label:"They refuse to engage at all", value:0}
+   ]},
+  {kicker:'Urgency', text:"Is there anything urgent that needs immediate court intervention?",
+   options:[
+     {label:"No immediate emergency", value:3},
+     {label:"Some urgent matters, but manageable", value:2},
+     {label:"An urgent issue needing a fast decision", value:1},
+     {label:"A crisis requiring immediate protection", value:0}
+   ]},
+  {kicker:'Children', text:"If children are involved, how much disagreement is there over their care or custody?",
+   options:[
+     {label:"No children, or already agreed", value:3},
+     {label:"Minor disagreements on arrangements", value:2},
+     {label:"Significant disagreement on custody/access", value:1},
+     {label:"Serious concerns about a child's safety", value:0}
+   ]},
+  {kicker:'Money & property', text:"How complex are the financial or property matters between you?",
+   options:[
+     {label:"Straightforward, mostly agreed", value:3},
+     {label:"Some disagreement, but manageable", value:2},
+     {label:"Complex assets, large disagreement", value:1},
+     {label:"Suspected hidden assets or serious dispute", value:0}
+   ]},
+  {kicker:'History', text:"Have you tried to resolve this before?",
+   options:[
+     {label:"This is our first attempt", value:3},
+     {label:"Tried informally, made some progress", value:2},
+     {label:"Tried before, it broke down", value:1},
+     {label:"Multiple failed attempts, high frustration", value:0}
+   ]},
+  {kicker:'Emotional readiness', text:"How ready do you feel to engage calmly with the other party?",
+   options:[
+     {label:"Ready to listen and engage calmly", value:3},
+     {label:"Mostly ready, occasionally emotional", value:2},
+     {label:"Often overwhelmed by emotions", value:1},
+     {label:"Not ready to face them yet", value:0}
+   ]},
+  {kicker:'Understanding', text:"How clear are you on what mediation actually involves?",
+   options:[
+     {label:"Clear — voluntary, and non-binding until agreed", value:3},
+     {label:"I have a general idea", value:2},
+     {label:"Not very clear on the process", value:1},
+     {label:"No idea what mediation involves", value:0}
+   ]}
+];
+
+const riskCategories = [
+  {key:'custody', label:'Child Custody', icon:ICONS.SHIELD, questions:[
+    {text:"Is there agreement on living or custody arrangements for the children?",
+     options:[{label:"Fully agreed",value:0},{label:"Mostly agreed, minor details pending",value:1},{label:"No agreement at all",value:2}]},
+    {text:"Are there any concerns about a child's safety or wellbeing with either parent?",
+     options:[{label:"No concerns",value:0},{label:"Some concerns, unconfirmed",value:1},{label:"Serious concerns or allegations",value:2}]}
+  ]},
+  {key:'maintenance', label:'Maintenance', icon:ICONS.SCALE, questions:[
+    {text:"Has maintenance (nafkah) been paid consistently?",
+     options:[{label:"Yes, consistently",value:0},{label:"Irregularly",value:1},{label:"Not paid or refused",value:2}]},
+    {text:"Is income or financial information shared openly between both parties?",
+     options:[{label:"Fully transparent",value:0},{label:"Partially shared",value:1},{label:"Hidden or disputed",value:2}]}
+  ]},
+  {key:'property', label:'Matrimonial Property', icon:ICONS.SCALE, questions:[
+    {text:"Is there agreement on dividing jointly acquired assets (harta sepencarian)?",
+     options:[{label:"Agreed",value:0},{label:"Partially agreed",value:1},{label:"Strongly disputed",value:2}]},
+    {text:"Are there suspicions of hidden or undisclosed assets?",
+     options:[{label:"None",value:0},{label:"Some suspicion",value:1},{label:"Strong suspicion or evidence",value:2}]}
+  ]},
+  {key:'dv', label:'Domestic Violence', icon:ICONS.ALERT, questions:[
+    {text:"Has there been any history of physical, verbal, or emotional abuse in this relationship?",
+     options:[{label:"Never",value:0},{label:"In the past, resolved",value:1},{label:"Yes, ongoing or recent",value:2}]},
+    {text:"Do you currently feel safe interacting with the other party, even online?",
+     options:[{label:"Yes, fully safe",value:0},{label:"Somewhat cautious",value:1},{label:"No, I feel unsafe",value:2}]}
+  ]},
+  {key:'rights', label:'Family Rights & Responsibilities', icon:ICONS.BOOK, questions:[
+    {text:"Do both parties understand their legal rights and responsibilities under family law?",
+     options:[{label:"Both understand well",value:0},{label:"One or both partially understand",value:1},{label:"Neither understands clearly",value:2}]},
+    {text:"Is there agreement on responsibilities going forward (caregiving, financial duties, etc.)?",
+     options:[{label:"Agreed",value:0},{label:"Some disagreement",value:1},{label:"Major disagreement",value:2}]}
+  ]}
+];
+// flatten risk into a linear question list, tagging category
+const riskQuestions = [];
+riskCategories.forEach(cat=>{
+  cat.questions.forEach(q=>riskQuestions.push({kicker:cat.label, text:q.text, options:q.options, catKey:cat.key}));
+});
+
+/* ---------------------------------------------------------
+   QUIZ ENGINE
+--------------------------------------------------------- */
+let currentQuiz = null;     // 'readiness' | 'risk'
+let qIndex = 0;
+let answers = [];           // selected option index per question
+let safetyTriggered = false;
+
+function startQuiz(type){
+  currentQuiz = type;
+  qIndex = 0;
+  safetyTriggered = false;
+  const list = type==='readiness' ? readinessQuestions : riskQuestions;
+  answers = new Array(list.length).fill(null);
+  showView('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const list = currentQuiz==='readiness' ? readinessQuestions : riskQuestions;
+  const q = list[qIndex];
+  document.getElementById('progressLabel').textContent = `Question ${qIndex+1} of ${list.length}`;
+  document.getElementById('progressFill').style.width = `${(qIndex/list.length)*100}%`;
+  document.getElementById('qKicker').textContent = q.kicker;
+  document.getElementById('qText').textContent = q.text;
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  q.options.forEach((opt, i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt' + (answers[qIndex]===i ? ' selected' : '');
+    b.textContent = opt.label;
+    b.onclick = ()=>selectOption(i);
+    optWrap.appendChild(b);
+  });
+  document.getElementById('backBtn').style.visibility = qIndex===0 ? 'hidden' : 'visible';
+}
+
+function selectOption(i){
+  answers[qIndex] = i;
+  const list = currentQuiz==='readiness' ? readinessQuestions : riskQuestions;
+  const opt = list[qIndex].options[i];
+
+  // immediate safety gate (readiness Q1)
+  if(currentQuiz==='readiness' && qIndex===0 && opt.safetyFlag){
+    safetyTriggered = true;
+  }
+  if(currentQuiz==='risk' && list[qIndex].catKey==='dv'){
+    if(opt.value===2) safetyTriggered = true;
+  }
+
+  setTimeout(()=>{
+    if(qIndex < list.length-1){
+      qIndex++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 160);
+}
+
+function quizBack(){
+  if(qIndex>0){ qIndex--; renderQuestion(); }
+}
+
+function finishQuiz(){
+  if(currentQuiz==='readiness'){ renderReadinessResults(); showView('readiness-results'); }
+  else { renderRiskResults(); showView('risk-results'); }
+}
+
+/* ---------------------------------------------------------
+   READINESS RESULTS
+--------------------------------------------------------- */
+function renderReadinessResults(){
+  const max = readinessQuestions.reduce((s,q)=>s+Math.max(...q.options.map(o=>o.value)),0);
+  let raw = 0;
+  answers.forEach((ai,qi)=>{ if(ai!==null) raw += readinessQuestions[qi].options[ai].value; });
+  const score = Math.round((raw/max)*100);
+
+  document.getElementById('readinessScore').textContent = score;
+  const angle = (score-50)*1.8;
+  document.getElementById('resultNeedleGroup').style.transform = `rotate(${angle}deg)`;
+
+  const hero = document.getElementById('readinessHeroBand');
+  const titleEl = document.getElementById('readinessBandTitle');
+  const textEl = document.getElementById('readinessBandText');
+  const recEl = document.getElementById('readinessRecommendation');
+  hero.className = 'result-hero';
+
+  if(safetyTriggered){
+    hero.classList.add('band-notready');
+    titleEl.textContent = "Mediation isn't the right step right now";
+    textEl.textContent = 'Your safety comes first. Mediation assumes both people can speak freely without fear — that should be in place before anything else.';
+    recEl.textContent = 'Please look at the safety resources below. Once you feel safe and supported, you can return to this check at any time — it will still be here.';
+  } else if(score>=70){
+    hero.classList.add('band-ready');
+    titleEl.textContent = 'You appear ready for mediation';
+    textEl.textContent = 'Communication and willingness to engage look solid. Mediation is likely to be a constructive path forward.';
+    recEl.textContent = 'Continue to the Legal Risk Assessment to check for specific issues (custody, maintenance, property) worth preparing for before your first session.';
+  } else if(score>=40){
+    hero.classList.add('band-prep');
+    titleEl.textContent = 'Mediation could work, with some preparation';
+    textEl.textContent = 'There are a few friction points — likely around communication, urgency, or unresolved history — that are worth addressing first.';
+    recEl.textContent = 'Consider reviewing the Family Law Information Centre, and complete the Legal Risk Assessment so you walk into mediation better prepared.';
+  } else {
+    hero.classList.add('band-notready');
+    titleEl.textContent = 'Mediation may not be suitable right now';
+    textEl.textContent = 'Your answers suggest significant barriers — high conflict, low trust, or urgent unresolved issues.';
+    recEl.textContent = 'It may help to speak with a lawyer or Syariah counsel first, or address urgent matters through the court, before attempting mediation.';
+  }
+
+  const banner = document.getElementById('readinessSafetyBanner');
+  banner.innerHTML = safetyTriggered ? safetyBannerHTML() : '';
+}
+
+function safetyBannerHTML(){
+  return `<div class="safety-banner">
+    ${ICONS.ALERT}
+    <div>
+      <h4>If you don't feel safe, please reach out</h4>
+      <p>These services are confidential and free, available right now.</p>
+      <ul class="resource-list">
+        <li><b>999</b> — Police / medical emergency, 24/7.</li>
+        <li><b>15999</b> — Talian Kasih (JKM), 24/7. WhatsApp: <b>019-261 5999</b>.</li>
+        <li><b>03-3000 8858</b> — Women's Aid Organisation. WhatsApp: <b>018-988 8058</b>.</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+/* ---------------------------------------------------------
+   RISK RESULTS
+--------------------------------------------------------- */
+function renderRiskResults(){
+  const breakdown = document.getElementById('riskBreakdown');
+  breakdown.innerHTML = '';
+  let dvHigh = false;
+
+  riskCategories.forEach(cat=>{
+    // find the two questions/answers belonging to this category
+    let sum=0, count=0;
+    riskQuestions.forEach((q,qi)=>{
+      if(q.catKey===cat.key && answers[qi]!==null){
+        sum += q.options[answers[qi]].value;
+        count++;
+      }
+    });
+    const pct = count ? Math.round((sum/(count*2))*100) : 0;
+    let level, colorVar, washVar;
+    if(pct>=67){ level='High'; colorVar='var(--risk-high)'; washVar='var(--risk-high-wash)'; }
+    else if(pct>=34){ level='Medium'; colorVar='var(--risk-med)'; washVar='var(--risk-med-wash)'; }
+    else { level='Low'; colorVar='var(--risk-low)'; washVar='var(--risk-low-wash)'; }
+
+    if(cat.key==='dv' && level==='High') dvHigh = true;
+
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    row.innerHTML = `
+      <div class="bd-label">${cat.label}</div>
+      <div class="bd-bar"><div class="bd-fill" style="width:${pct}%;background:${colorVar};"></div></div>
+      <div class="bd-badge" style="color:${colorVar};">${level}</div>
+    `;
+    breakdown.appendChild(row);
+  });
+
+  const banner = document.getElementById('riskSafetyBanner');
+  banner.innerHTML = (dvHigh || safetyTriggered) ? safetyBannerHTML() : '';
+}
+
+/* ---------------------------------------------------------
+   SAFETY CHECKLIST
+--------------------------------------------------------- */
+const safetyGroups = [
+  {title:'Privacy Protection', icon:ICONS.SHIELD, items:[
+    "Use a private space, free from interruption or oversight by the other party",
+    "Avoid sharing your screen, location, or device unless the mediator specifically asks",
+    "Turn off background apps that could record audio or video"
+  ]},
+  {title:'Secure Participation', icon:ICONS.SHIELD, items:[
+    "Use a stable connection and a private device — not a shared or public computer",
+    "Test your camera and microphone before the session begins",
+    "Keep a phone nearby as a backup if the connection drops"
+  ]},
+  {title:'Identity Verification', icon:ICONS.SHIELD, items:[
+    "Confirm the mediator's credentials and registration before the session",
+    "Be ready to verify your identity (IC/passport) if the centre requests it",
+    "Check that the other party's identity has also been verified by the centre"
+  ]},
+  {title:'Confidentiality Safeguards', icon:ICONS.SHIELD, items:[
+    "Ask the mediator to confirm confidentiality rules before starting",
+    "Don't record the session without consent from everyone involved",
+    "Store any shared documents securely, and delete copies you no longer need"
+  ]},
+  {title:'Fair Process Monitoring', icon:ICONS.SHIELD, items:[
+    "Make sure both parties get equal time to speak",
+    "Note down anything that feels like pressure or unfairness during the session",
+    "Remember you can pause or end the session if you feel unsafe or unheard"
+  ]}
+];
+let safetyState = {};
+
+function renderSafetyChecklist(){
+  const wrap = document.getElementById('safetyChecklist');
+  wrap.innerHTML = '';
+  safetyGroups.forEach((g, gi)=>{
+    const groupEl = document.createElement('div');
+    groupEl.className = 'checklist-group';
+    groupEl.innerHTML = `<h4>${g.title}</h4>`;
+    g.items.forEach((item, ii)=>{
+      const id = `${gi}-${ii}`;
+      const row = document.createElement('label');
+      row.className = 'cl-item';
+      row.id = `cl-${id}`;
+      row.innerHTML = `<input type="checkbox" onchange="toggleSafetyItem('${id}')"><span>${item}</span>`;
+      groupEl.appendChild(row);
+    });
+    wrap.appendChild(groupEl);
+  });
+  updateSafetyProgress();
+}
+
+function toggleSafetyItem(id){
+  safetyState[id] = !safetyState[id];
+  const row = document.getElementById('cl-'+id);
+  row.classList.toggle('done', !!safetyState[id]);
+  updateSafetyProgress();
+}
+
+function updateSafetyProgress(){
+  const total = safetyGroups.reduce((s,g)=>s+g.items.length,0);
+  const done = Object.values(safetyState).filter(Boolean).length;
+  document.getElementById('safetyProgressLabel').textContent = `${done} of ${total} complete`;
+  document.getElementById('safetyProgressFill').style.width = `${(done/total)*100}%`;
+}
+renderSafetyChecklist();
+
+/* ---------------------------------------------------------
+   INFO CENTRE ACCORDION
+--------------------------------------------------------- */
+const infoSections = [
+  {title:'Family Law Rights', body:`
+    <p>In Malaysia, family law differs depending on whether civil law or Syariah law applies to you.</p>
+    <ul>
+      <li>Non-Muslim marriages and divorces are generally governed by civil family law, covering divorce, custody, maintenance, and division of matrimonial assets.</li>
+      <li>Either party can usually apply for custody, maintenance, or a fair division of assets jointly acquired during the marriage.</li>
+      <li>Mediation or a related reconciliation process is often encouraged — sometimes required — before a contested case proceeds in court.</li>
+    </ul>`},
+  {title:'Syariah Family Law Procedures', body:`
+    <p>For Muslims, family matters are handled by the Syariah Court under each state's Islamic Family Law Enactment.</p>
+    <ul>
+      <li>Many Syariah Courts require <em>Sulh</em> (reconciliation/mediation) before a contested case is heard.</li>
+      <li>Common applications include <em>hadhanah</em> (child custody), <em>nafkah</em> (maintenance), and division of <em>harta sepencarian</em> (jointly acquired property).</li>
+      <li>Procedures and forms can differ slightly between states — check with your state's Syariah Court registry for specifics.</li>
+    </ul>`},
+  {title:'The Mediation Process', body:`
+    <p>Mediation is a voluntary, confidential process where a neutral mediator helps both sides reach their own agreement.</p>
+    <ul>
+      <li>It is generally non-binding unless and until both parties sign a settlement agreement.</li>
+      <li>Either party can usually withdraw at any point if they feel the process isn't working.</li>
+      <li>Mediation is not recommended where there is an ongoing safety risk between the parties.</li>
+    </ul>`},
+  {title:'Available Support Services', body:`
+    <ul>
+      <li><b>Talian Kasih — 15999</b> (24/7), WhatsApp 019-261 5999 — crisis support, welfare referrals, protection orders.</li>
+      <li><b>Jabatan Kebajikan Masyarakat (JKM)</b> — social welfare support and family casework.</li>
+      <li><b>Jabatan Kehakiman Syariah Malaysia (JKSM)</b> — Syariah Court matters and Sulh services.</li>
+      <li><b>Jabatan Bantuan Guaman (Legal Aid Department)</b> — free or low-cost legal assistance for eligible applicants.</li>
+      <li><b>Women's Aid Organisation (WAO)</b> — 03-3000 8858, WhatsApp 018-988 8058 — support for survivors of abuse.</li>
+      <li><b>Emergency — 999</b> — police or medical emergency, 24/7.</li>
+    </ul>`}
+];
+
+function renderAccordion(){
+  const wrap = document.getElementById('accordion');
+  wrap.innerHTML = '';
+  infoSections.forEach((sec, i)=>{
+    const item = document.createElement('div');
+    item.className = 'acc-item';
+    item.innerHTML = `
+      <div class="acc-head" onclick="toggleAcc(${i})">
+        <span>${sec.title}</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="acc-body">${sec.body}</div>
+    `;
+    wrap.appendChild(item);
+  });
+}
+function toggleAcc(i){
+  document.querySelectorAll('.acc-item')[i].classList.toggle('open');
+}
+renderAccordion();
+</script>
+</body>
+</html>
